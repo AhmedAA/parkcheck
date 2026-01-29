@@ -8,6 +8,7 @@ import SettingsModal from './components/SettingsModal'; // New Component
 import UnifiedHeader from './components/UnifiedHeader';
 import { useParkingLookup, type LookupResult } from '../hooks/useParkingLookup';
 import { getAvailableCities, syncCity } from '../lib/dataSync'; // Updated for Strategy Pattern
+import { COPENHAGEN_POLYGONS } from '../lib/data/cityBoundaries';
 import styles from './Page.module.css';
 import ParkcheckLogo from '../../public/icons/Parkcheck_Logo.svg';
 
@@ -104,6 +105,7 @@ export default function Home() {
           position={position}
           setPosition={setPosition}
           isInteractive={!result && !isSettingsOpen}
+          coveragePolygons={COPENHAGEN_POLYGONS}
         />
       </main>
 

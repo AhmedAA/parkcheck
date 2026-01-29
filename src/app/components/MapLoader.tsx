@@ -7,6 +7,7 @@ interface MapLoaderProps {
   position: { lat: number; lng: number; };
   setPosition: Dispatch<SetStateAction<{ lat: number; lng: number; }>>;
   isInteractive: boolean;
+  coveragePolygons?: any[];
 }
 
 const DynamicMap = dynamic(() => import('./MapComponent'), {
