@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
 import { loadGeoJSON, GeoJSONFeature, ParkingProperties } from '../lib/storage';
 
 import { point, lineString } from '@turf/helpers';
@@ -17,47 +16,56 @@ export interface LookupResult {
 
 export function useParkingLookup() {
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
   const lookup = useCallback(async (position: Position, onComplete: (result: LookupResult) => void) => {
     if (!position) return;
     
     setIsLoading(true);
     try {
-      const geoJsonData = await loadGeoJSON();
-      const userPoint = point([position.lng, position.lat]);
+      const saved = localStorage.getItem("selectedCities");
+      if (!saved) {
+        onComplete({ status: 'disallowed' });
+        return;
+      }
+
+      const selectedKeys: string[] = JSON.parse(saved);
       let closestSpot: GeoJSONFeature | null = null;
       let minDistance = Infinity;
       const searchRadius = 0.005; // 5 meters
 
-      for (const feature of geoJsonData.features) {
-        try {
-          if (!feature.geometry) continue;
-          let dist = Infinity;
+      for (const cityKey of selectedKeys) {
+        const geoJsonData = await loadGeoJSON(cityKey);
+        const userPoint = point([position.lng, position.lat]);
 
-          if (feature.geometry.type === 'Point') {
-            dist = distance(userPoint, feature.geometry as Point, { units: 'kilometers' });
-          } else if (feature.geometry.type === 'LineString') {
-            dist = pointToLineDistance(userPoint, feature.geometry as LineString, { units: 'kilometers' });
-          } else if (feature.geometry.type === 'MultiLineString') {
-            let multiLineMinDist = Infinity;
-            for (const line of feature.geometry.coordinates) {
-              if (line && line.length > 1) {
-                const tempLine = lineString(line);
-                const lineDist = pointToLineDistance(userPoint, tempLine, { units: 'kilometers' });
-                if (lineDist < multiLineMinDist) multiLineMinDist = lineDist;
+        for (const feature of geoJsonData.features) {
+          try {
+            if (!feature.geometry) continue;
+            let dist = Infinity;
+
+            if (feature.geometry.type === 'Point') {
+              dist = distance(userPoint, feature.geometry as Point, { units: 'kilometers' });
+            } else if (feature.geometry.type === 'LineString') {
+              dist = pointToLineDistance(userPoint, feature.geometry as LineString, { units: 'kilometers' });
+            } else if (feature.geometry.type === 'MultiLineString') {
+              let multiLineMinDist = Infinity;
+              for (const line of feature.geometry.coordinates) {
+                if (line && line.length > 1) {
+                  const tempLine = lineString(line);
+                  const lineDist = pointToLineDistance(userPoint, tempLine, { units: 'kilometers' });
+                  if (lineDist < multiLineMinDist) multiLineMinDist = lineDist;
+                }
               }
+              dist = multiLineMinDist;
             }
-            dist = multiLineMinDist;
-          }
 
-          if (dist < searchRadius && dist < minDistance) {
-            minDistance = dist;
-            closestSpot = feature;
+            if (dist < searchRadius && dist < minDistance) {
+              minDistance = dist;
+              closestSpot = feature;
+            }
+          } catch (e) {
+            console.warn(`Skipping a malformed feature in ${cityKey}`, e);
+            continue;
           }
-        } catch (e) {
-          console.warn(`Skipping a malformed feature`, e);
-          continue;
         }
       }
 
@@ -66,10 +74,13 @@ export function useParkingLookup() {
       } else {
         onComplete({ status: 'disallowed' });
       }
+    } catch (err) {
+      console.error("Lookup failed:", err);
+      onComplete({ status: 'disallowed' });
     } finally {
       setIsLoading(false);
     }
-  }, [router]);
+  }, []);
 
   return { isLoading, lookup };
 }

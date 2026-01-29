@@ -89,3 +89,33 @@
 .searchItem:hover {
   background-color: #f0f9ff; /* sky-100 */
 }
+
+.settingsButton {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  transition: transform 0.3s ease, color 0.2s;
+  border-radius: 50%;
+}
+
+.settingsButton:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: rotate(45deg); /* Subtle spin on hover */
+}
+
+.gearIcon {
+  width: 24px;
+  height: 24px;
+}
+
+/* Ensure mobile responsiveness */
+@media (max-width: 600px) {
+  .logoArea span {
+    display: none; /* Hide text on small screens to save space */
+  }
+}

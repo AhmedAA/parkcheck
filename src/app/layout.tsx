@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   description: "Check if you have parked legally.",
   manifest: `${basePath}/manifest.json`,
   icons: {
+    icon: `${basePath}/icons/icon-192x192.png`,
     apple: `${basePath}/icons/icon-192x192.png`,
   },
 };
